@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import GroupEmbassy from '../assets/GroupEmbassy.svg';
+import GepImage from '../assets/GepImage.svg';
 import { Link } from 'react-router-dom';
 import { FileText, Calendar, Search, HelpCircle, MessageSquare, RefreshCw, ShieldCheck, FileCheck, MapPin, Clock, Star } from 'lucide-react';
 import AuthModal from '../components/AuthModal';
@@ -129,22 +131,23 @@ export default function HomePage() {
       <div className="container py-8">
         <div className="grid md:grid-cols-2 gap-6">
           <a href="https://www.passportindia.gov.in/AppOnlineProject/online/aboutMission" target="_blank" rel="noopener noreferrer">
-            <div className="hover-card border-2 border-[#005b9c]/20 text-center py-8">
-              <img src="https://pspcdn.passportindia.gov.in/cdn/GroupEmbassy.svg" alt="Embassy" className="w-20 h-20 mx-auto mb-4" />
-              <p className="text-[16px] text-[#191919]">
+            <div className="service-card">
+              <img src={GroupEmbassy} alt="Embassy" className="w-14 h-14 text-[#005b9c] mb-4" />
+              <p className="service-card-title">
                 Apply for Passport at Indian Missions (Embassy / High Commission) or Posts (Consulate Generals) abroad
               </p>
             </div>
           </a>
           <a href="https://www.passportindia.gov.in/AppOnlineProject/online/gep" target="_blank" rel="noopener noreferrer">
-            <div className="hover-card border-2 border-[#005b9c]/20 text-center py-8">
-              <img src="https://pspcdn.passportindia.gov.in/cdn/GepImage.svg" alt="GEP" className="w-20 h-20 mx-auto mb-4" />
-              <p className="text-[16px] text-[#191919]">
+            <div className="service-card">
+              <img src={GepImage} alt="GEP" className="w-14 h-14 text-[#005b9c] mb-4" />
+              <p className="service-card-title">
                 Global Entry Program (GEP) Verification
               </p>
             </div>
           </a>
         </div>
+        <br />
       </div>
 
       {/* Statistics Section */}
