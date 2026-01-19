@@ -200,19 +200,19 @@ export default function ApplicationJourney({
   // Full variant - detailed view
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-      <div className="bg-linear-to-r from-[#0c1364] to-[#005b9c] text-white p-6">
-        <h2 className="text-xl font-bold mb-2">Complete Passport Application Journey</h2>
-        <p className="text-white/80 text-sm">
+      <div className="bg-linear-to-r from-[#0c1364] to-[#005b9c] text-white p-4 md:p-6">
+        <h2 className="text-lg md:text-xl font-bold mb-2">Complete Passport Application Journey</h2>
+        <p className="text-white/80 text-xs md:text-sm">
           6 clear steps from registration to receiving your passport. We guide you through each step.
         </p>
       </div>
       
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         {/* Progress bar */}
-        <div className="mb-8">
+        <div className="mb-6 md:mb-8">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Overall Progress</span>
-            <span className="text-sm font-semibold text-[#005b9c]">
+            <span className="text-xs md:text-sm text-gray-600">Overall Progress</span>
+            <span className="text-xs md:text-sm font-semibold text-[#005b9c]">
               Step {effectiveCurrentStep} of 6
             </span>
           </div>
@@ -242,11 +242,11 @@ export default function ApplicationJourney({
                 }`}
               >
                 <div 
-                  className={`p-4 flex items-start gap-4 ${onStepClick ? 'cursor-pointer' : ''}`}
+                  className={`p-3 md:p-4 flex items-start gap-3 md:gap-4 ${onStepClick ? 'cursor-pointer' : ''}`}
                   onClick={() => onStepClick?.(step.id)}
                 >
                   {/* Step indicator */}
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                  <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center shrink-0 ${
                     step.status === 'completed' 
                       ? 'bg-green-500 text-white' 
                       : step.status === 'current'
@@ -254,16 +254,16 @@ export default function ApplicationJourney({
                       : 'bg-gray-200 text-gray-500'
                   }`}>
                     {step.status === 'completed' ? (
-                      <CheckCircle className="w-6 h-6" />
+                      <CheckCircle className="w-5 h-5 md:w-6 md:h-6" />
                     ) : (
-                      <Icon className="w-6 h-6" />
+                      <Icon className="w-5 h-5 md:w-6 md:h-6" />
                     )}
                   </div>
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                      <span className={`text-[10px] md:text-xs font-medium px-2 py-0.5 rounded-full ${
                         step.status === 'completed' 
                           ? 'bg-green-100 text-green-700' 
                           : step.status === 'current'
@@ -273,14 +273,14 @@ export default function ApplicationJourney({
                         Step {step.id}
                       </span>
                       {step.estimatedTime && (
-                        <span className="text-xs text-gray-500">~{step.estimatedTime}</span>
+                        <span className="text-[10px] md:text-xs text-gray-500">~{step.estimatedTime}</span>
                       )}
                       {step.status === 'completed' && (
-                        <span className="text-xs text-green-600 font-medium">✓ Completed</span>
+                        <span className="text-[10px] md:text-xs text-green-600 font-medium">✓ Completed</span>
                       )}
                     </div>
                     
-                    <h3 className={`font-semibold text-lg ${
+                    <h3 className={`font-semibold text-base md:text-lg ${
                       step.status === 'current' ? 'text-[#005b9c]' : 'text-[#191919]'
                     }`}>
                       {step.title}
@@ -289,9 +289,9 @@ export default function ApplicationJourney({
 
                     {/* Expanded details for current step */}
                     {isExpanded && (
-                      <div className="mt-4 pt-4 border-t border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 uppercase mb-2">What you'll do:</p>
-                        <ul className="space-y-2">
+                      <div className="mt-3 md:mt-4 pt-3 md:pt-4 border-t border-gray-200">
+                        <p className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase mb-2">What you'll do:</p>
+                        <ul className="space-y-1.5 md:space-y-2">
                           {step.details.map((detail, i) => (
                             <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
                               <ArrowRight className="w-4 h-4 text-[#005b9c] shrink-0 mt-0.5" />
@@ -331,9 +331,9 @@ export default function ApplicationJourney({
         </div>
 
         {/* Quick reference */}
-        <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-          <h4 className="font-semibold text-amber-900 mb-2">📋 Quick Reference</h4>
-          <div className="grid md:grid-cols-2 gap-4 text-sm text-amber-800">
+        <div className="mt-4 md:mt-6 p-3 md:p-4 bg-amber-50 border border-amber-200 rounded-xl">
+          <h4 className="font-semibold text-amber-900 mb-2 text-sm md:text-base">📋 Quick Reference</h4>
+          <div className="grid sm:grid-cols-1 md:grid-cols-2 gap-2 md:gap-4 text-xs md:text-sm text-amber-800">
             <div>
               <p><strong>Total Estimated Time:</strong> 30-45 mins online</p>
               <p><strong>Normal Processing:</strong> 15-30 working days</p>

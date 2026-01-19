@@ -550,31 +550,32 @@ export default function ApplicationPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+    <div className="min-h-screen bg-gray-50 py-4 md:py-8">
+      <div className="container mx-auto px-2 sm:px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-4 gap-6">
+          <div className="grid lg:grid-cols-4 gap-4 lg:gap-6">
             {/* Main Form */}
             <div className="lg:col-span-3">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Passport Application Form</h1>
-              <p className="text-gray-600 mb-6">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Passport Application Form</h1>
+              <p className="text-sm md:text-base text-gray-600 mb-4 md:mb-6">
                 Fill in your details carefully. All fields marked with <span className="text-red-500">*</span> are required.
               </p>
 
               {/* Step Progress */}
-              <div className="mb-8">
-                <div className="flex items-center justify-between mb-4">
-                  {steps.map((step, index) => {
-                    const status = getStepStatus(step.number);
-                    const Icon = step.icon;
-                    
-                    return (
-                      <div key={step.number} className="flex items-center">
-                        <div 
-                          className={`flex flex-col items-center cursor-pointer`}
-                          onClick={() => step.number < currentStep && setCurrentStep(step.number)}
-                        >
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+              <div className="mb-6 md:mb-8">
+                <div className="overflow-x-auto pb-2 -mx-2 px-2">
+                  <div className="flex items-center justify-between min-w-max md:min-w-0 mb-4">
+                    {steps.map((step, index) => {
+                      const status = getStepStatus(step.number);
+                      const Icon = step.icon;
+                      
+                      return (
+                        <div key={step.number} className="flex items-center">
+                          <div 
+                            className={`flex flex-col items-center cursor-pointer`}
+                            onClick={() => step.number < currentStep && setCurrentStep(step.number)}
+                          >
+                            <div className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all ${
                             status === 'completed' 
                               ? 'bg-green-500 text-white' 
                               : status === 'error'
@@ -584,14 +585,14 @@ export default function ApplicationPage() {
                               : 'bg-gray-200 text-gray-500'
                           }`}>
                             {status === 'completed' ? (
-                              <CheckCircle className="w-5 h-5" />
+                              <CheckCircle className="w-4 h-4 md:w-5 md:h-5" />
                             ) : status === 'error' ? (
-                              <AlertCircle className="w-5 h-5" />
+                              <AlertCircle className="w-4 h-4 md:w-5 md:h-5" />
                             ) : (
-                              <Icon className="w-5 h-5" />
+                              <Icon className="w-4 h-4 md:w-5 md:h-5" />
                             )}
                           </div>
-                          <span className={`text-xs mt-1 text-center max-w-20 ${
+                          <span className={`text-[10px] md:text-xs mt-1 text-center max-w-16 md:max-w-20 ${
                             status === 'current' ? 'text-[#005b9c] font-semibold' : 
                             status === 'completed' ? 'text-green-600' :
                             status === 'error' ? 'text-red-600' : 'text-gray-500'
@@ -600,7 +601,7 @@ export default function ApplicationPage() {
                           </span>
                         </div>
                         {index < steps.length - 1 && (
-                          <div className={`w-12 h-0.5 mx-2 ${
+                          <div className={`w-8 md:w-12 h-0.5 mx-1 md:mx-2 ${
                             step.number < currentStep ? 
                               stepValidation[step.number] ? 'bg-green-500' : 'bg-red-300'
                             : 'bg-gray-200'
@@ -610,6 +611,7 @@ export default function ApplicationPage() {
                     );
                   })}
                 </div>
+              </div>
                 
                 {/* Progress bar */}
                 <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -634,17 +636,17 @@ export default function ApplicationPage() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {/* Application Type Selection */}
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                           Application Type <span className="text-red-500">*</span>
                         </label>
-                        <div className="flex gap-4">
+                        <div className="flex flex-col sm:flex-row gap-3">
                           {[
                             { value: 'fresh', label: 'Fresh Passport' },
                             { value: 'reissue', label: 'Re-issue' }
                           ].map(opt => (
-                            <label key={opt.value} className={`flex-1 p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                            <label key={opt.value} className={`flex-1 p-3 md:p-4 border-2 rounded-lg cursor-pointer transition-all ${
                               formData.applicationType === opt.value 
                                 ? 'border-[#005b9c] bg-blue-50' 
                                 : 'border-gray-200 hover:border-gray-300'
@@ -678,12 +680,12 @@ export default function ApplicationPage() {
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                           Service Type <span className="text-red-500">*</span>
                         </label>
-                        <div className="flex gap-4">
+                        <div className="flex flex-col sm:flex-row gap-3">
                           {[
                             { value: 'normal', label: 'Normal', desc: '15-30 days' },
                             { value: 'tatkaal', label: 'Tatkaal', desc: '1-3 days' }
                           ].map(opt => (
-                            <label key={opt.value} className={`flex-1 p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                            <label key={opt.value} className={`flex-1 p-3 md:p-4 border-2 rounded-lg cursor-pointer transition-all ${
                               formData.serviceType === opt.value 
                                 ? 'border-[#005b9c] bg-blue-50' 
                                 : 'border-gray-200 hover:border-gray-300'
@@ -895,7 +897,7 @@ export default function ApplicationPage() {
                     {/* Upload Area */}
                     <div className="space-y-4">
                       {formData.photoPreview ? (
-                        <div className="relative max-w-xs mx-auto">
+                        <div className="relative max-w-62.5 sm:max-w-xs mx-auto">
                           <img 
                             src={formData.photoPreview} 
                             alt="Preview" 
@@ -964,12 +966,12 @@ export default function ApplicationPage() {
                     </div>
 
                     {/* Sample Photos */}
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <h4 className="font-semibold text-gray-700 mb-3">Photo Examples</h4>
-                      <div className="grid grid-cols-3 gap-4">
+                    <div className="bg-gray-50 rounded-lg p-3 md:p-4">
+                      <h4 className="font-semibold text-gray-700 mb-3 text-sm md:text-base">Photo Examples</h4>
+                      <div className="grid grid-cols-3 gap-2 md:gap-4">
                         <div className="text-center">
-                          <div className="w-20 h-20 mx-auto bg-green-100 rounded-lg flex items-center justify-center border-2 border-green-500">
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-green-100 rounded-lg flex items-center justify-center border-2 border-green-500">
+                            <CheckCircle className="w-6 h-6 sm:w-8 sm:h-8 text-green-600" />
                           </div>
                           <p className="text-xs text-green-600 mt-1">Correct</p>
                         </div>
@@ -1098,33 +1100,36 @@ export default function ApplicationPage() {
               )}
 
               {/* Navigation Buttons */}
-              <div className="flex justify-between mt-6">
+              <div className="flex flex-col sm:flex-row justify-between gap-3 mt-6">
                 <Button
                   variant="outline"
                   onClick={handlePrevStep}
                   disabled={currentStep === 1}
-                  className="gap-2"
+                  className="gap-2 w-full sm:w-auto"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Previous
+                  <span className="hidden sm:inline">Previous</span>
+                  <span className="sm:hidden">Back</span>
                 </Button>
 
                 {currentStep < 5 ? (
-                  <Button onClick={handleNextStep} className="gap-2">
-                    Next Step
+                  <Button onClick={handleNextStep} className="gap-2 w-full sm:w-auto">
+                    <span className="hidden sm:inline">Next Step</span>
+                    <span className="sm:hidden">Next</span>
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 ) : (
-                  <Button onClick={handleSubmit} className="gap-2 bg-green-600 hover:bg-green-700">
+                  <Button onClick={handleSubmit} className="gap-2 bg-green-600 hover:bg-green-700 w-full sm:w-auto">
                     <CheckCircle className="w-4 h-4" />
-                    Submit & Proceed to Payment
+                    <span className="hidden sm:inline">Submit & Proceed to Payment</span>
+                    <span className="sm:hidden">Submit</span>
                   </Button>
                 )}
               </div>
             </div>
 
-            {/* Sidebar */}
-            <div className="lg:col-span-1">
+            {/* Sidebar - Hidden on mobile, sticky on desktop */}
+            <div className="hidden lg:block lg:col-span-1">
               <div className="sticky top-4 space-y-4">
                 <ApplicationJourney variant="sidebar" currentStep={2} />
 

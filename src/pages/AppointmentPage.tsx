@@ -66,51 +66,51 @@ export default function AppointmentPage() {
   const availableSlots = timeSlots.filter(slot => slot.available).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+    <div className="min-h-screen bg-gray-50 py-4 md:py-8">
+      <div className="container mx-auto px-2 sm:px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-4 gap-6">
+          <div className="grid lg:grid-cols-4 gap-4 lg:gap-6">
             {/* Main Content */}
             <div className="lg:col-span-3">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Book Your Appointment</h1>
-              <p className="text-gray-600 mb-8">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Book Your Appointment</h1>
+              <p className="text-sm md:text-base text-gray-600 mb-6 md:mb-8">
                 Select a convenient date, time, and location at your nearest <Term term="PSK">PSK</Term> or <Term term="POPSK">POPSK</Term>
               </p>
 
               {/* Step Indicator */}
-              <div className="grid md:grid-cols-3 gap-4 mb-8">
-                <div className={`p-4 rounded-lg border-2 ${selectedLocation ? 'border-green-500 bg-green-50' : 'border-blue-500 bg-blue-50'}`}>
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedLocation ? 'bg-green-500' : 'bg-blue-500'} text-white font-semibold`}>
-                      {selectedLocation ? <CheckCircle2 className="h-5 w-5" /> : '1'}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
+                <div className={`p-3 md:p-4 rounded-lg border-2 ${selectedLocation ? 'border-green-500 bg-green-50' : 'border-blue-500 bg-blue-50'}`}>
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center ${selectedLocation ? 'bg-green-500' : 'bg-blue-500'} text-white font-semibold text-sm md:text-base`}>
+                      {selectedLocation ? <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5" /> : '1'}
                     </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">Select Location</p>
-                      <p className="text-xs text-gray-600">Choose nearest <Term term="PSK">PSK</Term></p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`p-4 rounded-lg border-2 ${selectedDate ? 'border-green-500 bg-green-50' : selectedLocation ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedDate ? 'bg-green-500' : selectedLocation ? 'bg-blue-500' : 'bg-gray-300'} text-white font-semibold`}>
-                      {selectedDate ? <CheckCircle2 className="h-5 w-5" /> : '2'}
-                    </div>
-                    <div>
-                      <p className={`font-semibold ${selectedLocation ? 'text-gray-900' : 'text-gray-400'}`}>Select Date</p>
-                      <p className={`text-xs ${selectedLocation ? 'text-gray-600' : 'text-gray-400'}`}>Pick available day</p>
+                    <div className="flex-1">
+                      <p className="font-semibold text-gray-900 text-sm md:text-base">Select Location</p>
+                      <p className="text-[10px] md:text-xs text-gray-600">Choose nearest <Term term="PSK">PSK</Term></p>
                     </div>
                   </div>
                 </div>
 
-                <div className={`p-4 rounded-lg border-2 ${selectedSlot ? 'border-green-500 bg-green-50' : selectedDate ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedSlot ? 'bg-green-500' : selectedDate ? 'bg-blue-500' : 'bg-gray-300'} text-white font-semibold`}>
-                      {selectedSlot ? <CheckCircle2 className="h-5 w-5" /> : '3'}
+                <div className={`p-3 md:p-4 rounded-lg border-2 ${selectedDate ? 'border-green-500 bg-green-50' : selectedLocation ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center ${selectedDate ? 'bg-green-500' : selectedLocation ? 'bg-blue-500' : 'bg-gray-300'} text-white font-semibold text-sm md:text-base`}>
+                      {selectedDate ? <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5" /> : '2'}
                     </div>
-                    <div>
-                      <p className={`font-semibold ${selectedDate ? 'text-gray-900' : 'text-gray-400'}`}>Select Time</p>
-                      <p className={`text-xs ${selectedDate ? 'text-gray-600' : 'text-gray-400'}`}>Choose time slot</p>
+                    <div className="flex-1">
+                      <p className={`font-semibold text-sm md:text-base ${selectedLocation ? 'text-gray-900' : 'text-gray-400'}`}>Select Date</p>
+                      <p className={`text-[10px] md:text-xs ${selectedLocation ? 'text-gray-600' : 'text-gray-400'}`}>Pick available day</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`p-3 md:p-4 rounded-lg border-2 ${selectedSlot ? 'border-green-500 bg-green-50' : selectedDate ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center ${selectedSlot ? 'bg-green-500' : selectedDate ? 'bg-blue-500' : 'bg-gray-300'} text-white font-semibold text-sm md:text-base`}>
+                      {selectedSlot ? <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5" /> : '3'}
+                    </div>
+                    <div className="flex-1">
+                      <p className={`font-semibold text-sm md:text-base ${selectedDate ? 'text-gray-900' : 'text-gray-400'}`}>Select Time</p>
+                      <p className={`text-[10px] md:text-xs ${selectedDate ? 'text-gray-600' : 'text-gray-400'}`}>Choose time slot</p>
                     </div>
                   </div>
                 </div>

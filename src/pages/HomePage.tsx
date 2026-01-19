@@ -155,12 +155,12 @@ export default function HomePage() {
 
             {/* PRIMARY CTA - Single dominant action */}
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 max-w-xl border border-white/20">
-              <h2 className="text-xl font-semibold text-white mb-2">
+              <h2 className="text-lg md:text-xl font-semibold text-white mb-2">
                 {isAuthenticated
                   ? "You're Ready to Apply!"
                   : "Start Your Passport Journey"}
               </h2>
-              <p className="text-white/80 text-sm mb-4">
+              <p className="text-white/80 text-xs md:text-sm mb-3 md:mb-4">
                 {isAuthenticated
                   ? "Your account is active. Click below to begin your passport application."
                   : "New to Passport Seva? We'll guide you through every step - registration, documents, and application."}
@@ -168,18 +168,20 @@ export default function HomePage() {
 
               <button
                 onClick={handleProtectedService}
-                className="w-full bg-[#f5dc98] hover:bg-[#e5cc88] text-[#0c1364] font-bold py-4 px-6 rounded-lg text-lg flex items-center justify-center gap-3 transition-all hover:gap-4 shadow-lg"
+                className="w-full bg-[#f5dc98] hover:bg-[#e5cc88] text-[#0c1364] font-bold py-3 md:py-4 px-4 md:px-6 rounded-lg text-base md:text-lg flex items-center justify-center gap-2 md:gap-3 transition-all hover:gap-4 shadow-lg"
               >
                 {isAuthenticated ? (
                   <>
-                    <CheckCircle className="w-6 h-6" />
-                    Apply for Passport Now
-                    <ArrowRight className="w-5 h-5" />
+                    <CheckCircle className="w-5 h-5 md:w-6 md:h-6" />
+                    <span className="hidden sm:inline">Apply for Passport Now</span>
+                    <span className="sm:hidden">Apply Now</span>
+                    <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                   </>
                 ) : (
                   <>
-                    Get Started - It's Free
-                    <ArrowRight className="w-5 h-5" />
+                    <span className="hidden sm:inline">Get Started - It's Free</span>
+                    <span className="sm:hidden">Get Started</span>
+                    <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                   </>
                 )}
               </button>
@@ -198,10 +200,10 @@ export default function HomePage() {
       </div>
 
       {/* Quick Links Section - Now SECONDARY */}
-      <div className="quick-links-section -mt-8 relative z-20">
+      <div className="quick-links-section -mt-4 md:-mt-8 relative z-20">
         <div className="container">
-          <h2 className="section-title text-[#666]">Other Quick Links</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <h2 className="section-title text-[#666] text-base md:text-lg">Other Quick Links</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             {quickLinks.map((item, index) =>
               item.external ? (
                 <a
@@ -212,10 +214,10 @@ export default function HomePage() {
                 >
                   <div className="hover-card text-center h-full">
                     <item.icon
-                      className="w-10 h-10 mx-auto mb-3 text-[#005b9c]"
+                      className="w-8 h-8 md:w-10 md:h-10 mx-auto mb-2 md:mb-3 text-[#005b9c]"
                       strokeWidth={1.5}
                     />
-                    <p className="text-[13px] text-[#191919] leading-tight">
+                    <p className="text-[11px] md:text-[13px] text-[#191919] leading-tight">
                       {item.title}
                     </p>
                   </div>
@@ -224,10 +226,10 @@ export default function HomePage() {
                 <Link key={index} to={item.link!}>
                   <div className="hover-card text-center h-full">
                     <item.icon
-                      className="w-10 h-10 mx-auto mb-3 text-[#005b9c]"
+                      className="w-8 h-8 md:w-10 md:h-10 mx-auto mb-2 md:mb-3 text-[#005b9c]"
                       strokeWidth={1.5}
                     />
-                    <p className="text-[13px] text-[#191919] leading-tight">
+                    <p className="text-[11px] md:text-[13px] text-[#191919] leading-tight">
                       {item.title}
                     </p>
                   </div>
@@ -239,20 +241,20 @@ export default function HomePage() {
       </div>
 
       {/* Important Information Section */}
-      <div className="py-8 bg-amber-50 border-y border-amber-200">
+      <div className="py-6 md:py-8 bg-amber-50 border-y border-amber-200">
         <div className="container">
-          <div className="flex items-start gap-4">
-            <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0 mt-1" />
-            <div>
-              <h3 className="text-lg font-semibold text-amber-900 mb-3">
+          <div className="flex flex-col sm:flex-row items-start gap-3 md:gap-4">
+            <AlertTriangle className="w-5 h-5 md:w-6 md:h-6 text-amber-600 shrink-0 mt-1" />
+            <div className="flex-1">
+              <h3 className="text-base md:text-lg font-semibold text-amber-900 mb-3">
                 Before You Apply - Important Requirements
               </h3>
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid sm:grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div>
-                  <h4 className="font-semibold text-amber-800 mb-2">
+                  <h4 className="font-semibold text-amber-800 mb-2 text-sm md:text-base">
                     Required Documents
                   </h4>
-                  <ul className="text-sm text-amber-900 space-y-1">
+                  <ul className="text-xs md:text-sm text-amber-900 space-y-1">
                     <li>
                       • <strong>Proof of Address:</strong> Aadhaar Card, Voter
                       ID, or Utility Bill
@@ -322,13 +324,13 @@ export default function HomePage() {
       </div>
 
       {/* Know About Our Services */}
-      <div className="py-12 bg-gray-50">
+      <div className="py-8 md:py-12 bg-gray-50">
         <div className="container">
-          <h2 className="text-[30px] text-center text-[#0c1364] mb-8">
+          <h2 className="text-[24px] md:text-[30px] text-center text-[#0c1364] mb-6 md:mb-8">
             Know About Our Services
           </h2>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {services.map((service, index) =>
               service.requiresAuth && !isAuthenticated ? (
                 <div
