@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import { Phone, Search, Facebook, Twitter, Youtube, Instagram, User, LogOut } from 'lucide-react';
+import { Phone, Search, Facebook, Twitter, Youtube, Instagram, User, LogOut, PlayCircle } from 'lucide-react';
 import HomePage from './pages/HomePage';
 import AppointmentPage from './pages/AppointmentPage';
+import ApplicationPage from './pages/ApplicationPage';
 import SuccessPage from './pages/SuccessPage';
 import AuthModal from './components/AuthModal';
+import WelcomeGuide from './components/WelcomeGuide';
+import NextStepBanner from './components/NextStepBanner';
+import { TermProvider } from './components/TermExplainer';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import './index.css';
 
@@ -12,6 +16,29 @@ function AppContent() {
   const { user, logout, isAuthenticated } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<'login' | 'register'>('login');
+  const [isWelcomeGuideOpen, setIsWelcomeGuideOpen] = useState(false);
+
+  // System-guided flow: Always show guide first for unauthenticated users
+  const handleProtectedAction = () => {
+    if (isAuthenticated) {
+      // User is already authenticated, allow direct access
+      console.log('Authenticated user accessing service');
+      return true;
+    }
+    // Force users through the guided flow
+    setIsWelcomeGuideOpen(true);
+    return false;
+  };
+
+  const handleWelcomePath = (path: 'new' | 'returning') => {
+    setIsWelcomeGuideOpen(false);
+    if (path === 'new') {
+      setAuthModalView('register');
+    } else {
+      setAuthModalView('login');
+    }
+    setIsAuthModalOpen(true);
+  };
 
   const currentDate = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -22,11 +49,21 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* System-guided Welcome Flow */}
+      <WelcomeGuide 
+        isOpen={isWelcomeGuideOpen}
+        onClose={() => setIsWelcomeGuideOpen(false)}
+        onSelectPath={handleWelcomePath}
+      />
+      
       <AuthModal 
         isOpen={isAuthModalOpen} 
         onClose={() => setIsAuthModalOpen(false)}
         defaultView={authModalView}
       />
+      
+      {/* Persistent Next Step Banner - Shows after login */}
+      <NextStepBanner />
         
         {/* Top Government Bar */}
         <div className="gov-header-bar">
@@ -100,37 +137,25 @@ function AppContent() {
                   </button>
                   <div className="dropdown-menu">
                     <button 
-                      onClick={() => {
-                        setAuthModalView('login');
-                        setIsAuthModalOpen(true);
-                      }}
+                      onClick={handleProtectedAction}
                       className="dropdown-item text-left w-full"
                     >
                       Apply for Fresh Passport
                     </button>
                     <button 
-                      onClick={() => {
-                        setAuthModalView('login');
-                        setIsAuthModalOpen(true);
-                      }}
+                      onClick={handleProtectedAction}
                       className="dropdown-item text-left w-full"
                     >
                       Reissue of Passport
                     </button>
                     <button 
-                      onClick={() => {
-                        setAuthModalView('login');
-                        setIsAuthModalOpen(true);
-                      }}
+                      onClick={handleProtectedAction}
                       className="dropdown-item text-left w-full"
                     >
                       Tatkaal Passport
                     </button>
                     <button 
-                      onClick={() => {
-                        setAuthModalView('login');
-                        setIsAuthModalOpen(true);
-                      }}
+                      onClick={handleProtectedAction}
                       className="dropdown-item text-left w-full"
                     >
                       Police Clearance Certificate
@@ -185,26 +210,14 @@ function AppContent() {
                     </button>
                   </>
                 ) : (
-                  <>
-                    <button 
-                      onClick={() => {
-                        setAuthModalView('login');
-                        setIsAuthModalOpen(true);
-                      }}
-                      className="btn-login"
-                    >
-                      Login
-                    </button>
-                    <button 
-                      onClick={() => {
-                        setAuthModalView('register');
-                        setIsAuthModalOpen(true);
-                      }}
-                      className="btn-register"
-                    >
-                      Register
-                    </button>
-                  </>
+                  <button 
+                    onClick={() => setIsWelcomeGuideOpen(true)}
+                    className="btn-register flex items-center gap-2"
+                    title="Get Started with Passport Services"
+                  >
+                    <PlayCircle className="w-4 h-4" />
+                    Get Started
+                  </button>
                 )}
               </div>
             </div>
@@ -224,6 +237,7 @@ function AppContent() {
         <main id="MainContent">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/apply" element={<ApplicationPage />} />
             <Route path="/appointments" element={<AppointmentPage />} />
             <Route path="/application/success" element={<SuccessPage />} />
           </Routes>
@@ -312,9 +326,11 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
+      <TermProvider>
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </TermProvider>
     </AuthProvider>
   );
 }

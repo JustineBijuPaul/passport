@@ -95,17 +95,23 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
     if (view === 'login') {
       const loginSuccess = login(formData.loginId, formData.password);
       if (loginSuccess) {
-        setSuccess('Login successful! Redirecting to your dashboard...');
+        setSuccess('✓ Login successful! Next step: Apply for your passport');
+        // Store next action guidance in localStorage for persistent display
+        localStorage.setItem('passportNextStep', JSON.stringify({
+          step: 2,
+          action: 'Fill Application Form',
+          message: 'You are now logged in. Click "Apply for Passport" to start your application.'
+        }));
         setTimeout(() => {
           onClose();
           setFormData({ ...formData, loginId: '', password: '' });
           setSuccess('');
-        }, 1500);
+        }, 2000);
       } else {
         setError('Invalid login credentials. Try: demo@passport.in / demo123');
       }
     } else {
-      setSuccess('Registration successful! You can now login with your credentials.');
+      setSuccess('✓ Registration successful! Next step: Login with your credentials');
       setTimeout(() => {
         setView('login');
         setSuccess('');
