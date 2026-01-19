@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import { Phone, Search, Facebook, Twitter, Youtube, Instagram } from 'lucide-react';
+import { Phone, Search, Facebook, Twitter, Youtube, Instagram, User, LogOut } from 'lucide-react';
 import HomePage from './pages/HomePage';
 import AppointmentPage from './pages/AppointmentPage';
 import SuccessPage from './pages/SuccessPage';
 import AuthModal from './components/AuthModal';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import './index.css';
 
-export default function App() {
+function AppContent() {
+  const { user, logout, isAuthenticated } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<'login' | 'register'>('login');
 
@@ -19,13 +21,12 @@ export default function App() {
   });
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-white">
-        <AuthModal 
-          isOpen={isAuthModalOpen} 
-          onClose={() => setIsAuthModalOpen(false)}
-          defaultView={authModalView}
-        />
+    <div className="min-h-screen bg-white">
+      <AuthModal 
+        isOpen={isAuthModalOpen} 
+        onClose={() => setIsAuthModalOpen(false)}
+        defaultView={authModalView}
+      />
         
         {/* Top Government Bar */}
         <div className="gov-header-bar">
@@ -167,24 +168,44 @@ export default function App() {
                 <button className="w-9 h-9 rounded-full border border-[#005b9c] flex items-center justify-center hover:bg-[#005b9c] group transition-colors">
                   <Search className="w-4 h-4 text-[#005b9c] group-hover:text-white" />
                 </button>
-                <button 
-                  onClick={() => {
-                    setAuthModalView('login');
-                    setIsAuthModalOpen(true);
-                  }}
-                  className="btn-login"
-                >
-                  Login
-                </button>
-                <button 
-                  onClick={() => {
-                    setAuthModalView('register');
-                    setIsAuthModalOpen(true);
-                  }}
-                  className="btn-register"
-                >
-                  Register
-                </button>
+                
+                {isAuthenticated && user ? (
+                  <>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 rounded border border-[#005b9c]/20">
+                      <User className="w-4 h-4 text-[#005b9c]" />
+                      <span className="text-[14px] text-[#191919] font-medium">Mr. {user.name.split(' ')[0]}</span>
+                    </div>
+                    <button 
+                      onClick={logout}
+                      className="flex items-center gap-2 px-4 py-2 rounded border border-red-500 text-red-500 hover:bg-red-50 transition-colors"
+                      title="Logout"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span className="text-[14px] font-medium">Logout</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button 
+                      onClick={() => {
+                        setAuthModalView('login');
+                        setIsAuthModalOpen(true);
+                      }}
+                      className="btn-login"
+                    >
+                      Login
+                    </button>
+                    <button 
+                      onClick={() => {
+                        setAuthModalView('register');
+                        setIsAuthModalOpen(true);
+                      }}
+                      className="btn-register"
+                    >
+                      Register
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -285,6 +306,15 @@ export default function App() {
           </div>
         </footer>
       </div>
-    </BrowserRouter>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

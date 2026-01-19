@@ -1,15 +1,47 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import GroupEmbassy from '../assets/GroupEmbassy.svg';
 import GepImage from '../assets/GepImage.svg';
 import { Link } from 'react-router-dom';
-import { FileText, Calendar, Search, HelpCircle, MessageSquare, RefreshCw, ShieldCheck, FileCheck, MapPin, Clock, Star } from 'lucide-react';
+import { FileText, Calendar, Search, HelpCircle, MessageSquare, RefreshCw, ShieldCheck, FileCheck, MapPin, Clock, Star, AlertTriangle } from 'lucide-react';
 import AuthModal from '../components/AuthModal';
+import WelcomeGuide from '../components/WelcomeGuide';
+import Tooltip from '../components/Tooltip';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function HomePage() {
+  const { isAuthenticated } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<'login' | 'register'>('login');
+  const [isWelcomeGuideOpen, setIsWelcomeGuideOpen] = useState(false);
 
-  const handleAuthRequired = () => {
+  useEffect(() => {
+    // Show welcome guide for first-time visitors
+    const hasVisited = localStorage.getItem('hasVisitedPassportSeva');
+    if (!hasVisited) {
+      setIsWelcomeGuideOpen(true);
+      localStorage.setItem('hasVisitedPassportSeva', 'true');
+    }
+  }, []);
+
+  const handleWelcomePath = (path: 'new' | 'returning') => {
+    setIsWelcomeGuideOpen(false);
+    if (path === 'new') {
+      setAuthModalView('register');
+    } else {
+      setAuthModalView('login');
+    }
+    setIsAuthModalOpen(true);
+  };
+
+  const handleServiceClick = (service: { requiresAuth?: boolean; link?: string; external?: boolean }) => {
+    // If user is already authenticated or service doesn't require auth, allow access
+    if (!service.requiresAuth || isAuthenticated) {
+      // For now, authenticated users can access - in future, navigate to actual application page
+      console.log('Service accessed by authenticated user');
+      return;
+    }
+    
+    // If not authenticated and requires auth, show login modal
     setAuthModalView('login');
     setIsAuthModalOpen(true);
   };
@@ -35,6 +67,12 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
+      <WelcomeGuide 
+        isOpen={isWelcomeGuideOpen}
+        onClose={() => setIsWelcomeGuideOpen(false)}
+        onSelectPath={handleWelcomePath}
+      />
+      
       <AuthModal 
         isOpen={isAuthModalOpen} 
         onClose={() => setIsAuthModalOpen(false)}
@@ -64,11 +102,19 @@ export default function HomePage() {
           <h2 className="section-title">Quick Links</h2>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {quickLinks.map((item, index) => (
-              item.requiresAuth ? (
-                <div key={index} onClick={handleAuthRequired} className="cursor-pointer">
+              item.requiresAuth && !isAuthenticated ? (
+                <div key={index} onClick={() => handleServiceClick(item)} className="cursor-pointer">
                   <div className="hover-card text-center h-full">
                     <item.icon className="w-12 h-12 mx-auto mb-3 text-[#005b9c]" strokeWidth={1.5} />
                     <p className="text-[14px] text-[#191919] leading-tight">{item.title}</p>
+                  </div>
+                </div>
+              ) : item.requiresAuth && isAuthenticated ? (
+                <div key={index} onClick={() => handleServiceClick(item)} className="cursor-pointer">
+                  <div className="hover-card text-center h-full">
+                    <item.icon className="w-12 h-12 mx-auto mb-3 text-[#005b9c]" strokeWidth={1.5} />
+                    <p className="text-[14px] text-[#191919] leading-tight">{item.title}</p>
+                    <span className="text-xs text-green-600 mt-1 block">✓ Authenticated</span>
                   </div>
                 </div>
               ) : item.external ? (
@@ -91,6 +137,47 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* Important Information Section */}
+      <div className="py-8 bg-amber-50 border-y border-amber-200">
+        <div className="container">
+          <div className="flex items-start gap-4">
+            <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0 mt-1" />
+            <div>
+              <h3 className="text-lg font-semibold text-amber-900 mb-3">Before You Apply - Important Requirements</h3>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="font-semibold text-amber-800 mb-2">Required Documents</h4>
+                  <ul className="text-sm text-amber-900 space-y-1">
+                    <li>• <strong>Proof of Address:</strong> Aadhaar Card, Voter ID, or Utility Bill</li>
+                    <li>• <strong>Date of Birth Proof:</strong> Birth Certificate, School Leaving Certificate, or Aadhaar</li>
+                    <li>• <strong>Identity Proof:</strong> Aadhaar, PAN Card, or Driving License</li>
+                    <li>• <strong>Recent Photograph:</strong> Passport-size (white background, 51mm x 51mm)</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-amber-800 mb-2">
+                    <Tooltip term="Tatkaal Service" definition="Tatkaal means 'Immediate' - expedited passport processing available for urgent travel needs. Processing time is 1-3 working days with additional fees.">
+                      Tatkaal Service Rules
+                    </Tooltip>
+                  </h4>
+                  <ul className="text-sm text-amber-900 space-y-1">
+                    <li>• Processing time: <strong>1-3 working days</strong></li>
+                    <li>• Additional fee of ₹2,000 for regular passport</li>
+                    <li>• Proof of urgency required (air ticket/visa/medical emergency)</li>
+                    <li>• Appointment needed at <Tooltip term="PSK/POPSK" definition="PSK (Passport Seva Kendra) and POPSK (Post Office Passport Seva Kendra) are government centers where passport services are provided.">PSK/POPSK</Tooltip></li>
+                  </ul>
+                </div>
+              </div>
+              <div className="mt-4 p-3 bg-amber-100 rounded">
+                <p className="text-sm text-amber-900">
+                  <strong>Note:</strong> Missing or incorrect documents will cause delays. Ensure all documents are scanned clearly and meet the specified requirements before submitting your application.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
 
 
       {/* Know About Our Services */}
@@ -100,11 +187,19 @@ export default function HomePage() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {services.map((service, index) => (
-              service.requiresAuth ? (
-                <div key={index} onClick={handleAuthRequired} className="cursor-pointer">
+              service.requiresAuth && !isAuthenticated ? (
+                <div key={index} onClick={() => handleServiceClick(service)} className="cursor-pointer">
                   <div className="service-card">
                     <service.icon className="w-14 h-14 text-[#005b9c] mb-4" strokeWidth={1.5} />
                     <p className="service-card-title">{service.title}</p>
+                  </div>
+                </div>
+              ) : service.requiresAuth && isAuthenticated ? (
+                <div key={index} onClick={() => handleServiceClick(service)} className="cursor-pointer">
+                  <div className="service-card">
+                    <service.icon className="w-14 h-14 text-[#005b9c] mb-4" strokeWidth={1.5} />
+                    <p className="service-card-title">{service.title}</p>
+                    <span className="text-xs text-green-600 mt-2 block">✓ Authenticated</span>
                   </div>
                 </div>
               ) : service.external ? (

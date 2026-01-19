@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -8,7 +9,11 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: AuthModalProps) {
+  const { login } = useAuth();
   const [view, setView] = useState<'login' | 'register'>(defaultView);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formData, setFormData] = useState({
     loginId: '',
     password: '',
@@ -18,15 +23,93 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
     registrationType: 'passport-office'
   });
 
+  useEffect(() => {
+    if (defaultView !== view) {
+      setView(defaultView);
+    }
+  }, [defaultView]);
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validateField = (name: string, value: string): string => {
+    switch (name) {
+      case 'loginId':
+      case 'email':
+        if (!value) return 'This field is required';
+        if (!validateEmail(value)) return 'Please enter a valid email address';
+        return '';
+      case 'password':
+        if (!value) return 'Password is required';
+        if (value.length < 6) return 'Password must be at least 6 characters';
+        return '';
+      case 'fullName':
+        if (!value.trim()) return 'Full name is required';
+        if (value.trim().length < 3) return 'Name must be at least 3 characters';
+        return '';
+      default:
+        return '';
+    }
+  };
+
+  const handleInputChange = (name: string, value: string) => {
+    setFormData({ ...formData, [name]: value });
+    // Clear field error on change
+    if (fieldErrors[name]) {
+      const error = validateField(name, value);
+      setFieldErrors({ ...fieldErrors, [name]: error });
+    }
+  };
+
+  const handleBlur = (name: string) => {
+    const error = validateField(name, formData[name as keyof typeof formData]);
+    setFieldErrors({ ...fieldErrors, [name]: error });
+  };
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Redirect to official passport India login/register
+    setError('');
+    setSuccess('');
+    
+    // Validate all fields
+    const errors: Record<string, string> = {};
     if (view === 'login') {
-      window.open('https://services2.passportindia.gov.in/forms/PreLogin', '_blank');
+      errors.loginId = validateField('loginId', formData.loginId);
+      errors.password = validateField('password', formData.password);
     } else {
-      window.open('https://services2.passportindia.gov.in/forms/registration', '_blank');
+      errors.fullName = validateField('fullName', formData.fullName);
+      errors.email = validateField('email', formData.email);
+      errors.password = validateField('password', formData.password);
+    }
+    
+    const hasErrors = Object.values(errors).some(err => err !== '');
+    if (hasErrors) {
+      setFieldErrors(errors);
+      return;
+    }
+    
+    if (view === 'login') {
+      const loginSuccess = login(formData.loginId, formData.password);
+      if (loginSuccess) {
+        setSuccess('Login successful! Redirecting to your dashboard...');
+        setTimeout(() => {
+          onClose();
+          setFormData({ ...formData, loginId: '', password: '' });
+          setSuccess('');
+        }, 1500);
+      } else {
+        setError('Invalid login credentials. Try: demo@passport.in / demo123');
+      }
+    } else {
+      setSuccess('Registration successful! You can now login with your credentials.');
+      setTimeout(() => {
+        setView('login');
+        setSuccess('');
+      }, 2000);
     }
   };
 
@@ -56,10 +139,63 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
 
         {/* Content */}
         <div className="p-6">
+          {/* Progress Stepper */}
+          <div className="mb-6">
+            <div className="flex items-center justify-center gap-2">
+              <div className={`flex items-center gap-2 ${view === 'login' ? 'opacity-100' : 'opacity-40'}`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                  view === 'login' ? 'bg-[#005b9c] text-white' : 'bg-gray-200 text-gray-600'
+                }`}>
+                  1
+                </div>
+                <span className="text-sm font-medium">Login</span>
+              </div>
+              <ArrowRight className="w-4 h-4 text-gray-400" />
+              <div className={`flex items-center gap-2 ${view === 'register' ? 'opacity-100' : 'opacity-40'}`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                  view === 'register' ? 'bg-[#005b9c] text-white' : 'bg-gray-200 text-gray-600'
+                }`}>
+                  2
+                </div>
+                <span className="text-sm font-medium">Register</span>
+              </div>
+              <ArrowRight className="w-4 h-4 text-gray-400" />
+              <div className="flex items-center gap-2 opacity-40">
+                <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold bg-gray-200 text-gray-600">
+                  3
+                </div>
+                <span className="text-sm font-medium">Apply</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Success Message */}
+          {success && (
+            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded flex items-start gap-2">
+              <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+              <p className="text-[14px] text-green-800">{success}</p>
+            </div>
+          )}
+
           {view === 'login' ? (
             // Login Form
             <form onSubmit={handleSubmit}>
               <h3 className="text-[20px] font-normal text-[#191919] mb-6">Login</h3>
+              
+              {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded flex items-start gap-2">
+                  <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[14px] text-red-800">{error}</p>
+                    <p className="text-[12px] text-red-600 mt-1">
+                      <strong>Demo Accounts:</strong><br />
+                      • demo@passport.in / demo123<br />
+                      • test@passport.in / test123<br />
+                      • user@passport.in / user123
+                    </p>
+                  </div>
+                </div>
+              )}
               
               <div className="space-y-4">
                 <div>
@@ -69,11 +205,19 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
                   <input
                     type="text"
                     value={formData.loginId}
-                    onChange={(e) => setFormData({ ...formData, loginId: e.target.value })}
-                    className="w-full px-4 py-3 bg-[#f6f6f6] border border-[#ccc] rounded text-[14px] focus:outline-none focus:border-[#005b9c]"
+                    onChange={(e) => handleInputChange('loginId', e.target.value)}
+                    onBlur={() => handleBlur('loginId')}
+                    className={`w-full px-4 py-3 bg-[#f6f6f6] border rounded text-[14px] focus:outline-none ${
+                      fieldErrors.loginId ? 'border-red-500 focus:border-red-500' : 'border-[#ccc] focus:border-[#005b9c]'
+                    }`}
                     maxLength={35}
-                    required
                   />
+                  {fieldErrors.loginId && (
+                    <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      {fieldErrors.loginId}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -83,11 +227,19 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
                   <input
                     type="password"
                     value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-3 bg-[#f6f6f6] border border-[#ccc] rounded text-[14px] focus:outline-none focus:border-[#005b9c]"
+                    onChange={(e) => handleInputChange('password', e.target.value)}
+                    onBlur={() => handleBlur('password')}
+                    className={`w-full px-4 py-3 bg-[#f6f6f6] border rounded text-[14px] focus:outline-none ${
+                      fieldErrors.password ? 'border-red-500 focus:border-red-500' : 'border-[#ccc] focus:border-[#005b9c]'
+                    }`}
                     maxLength={14}
-                    required
                   />
+                  {fieldErrors.password && (
+                    <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      {fieldErrors.password}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -168,11 +320,19 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
                   <input
                     type="text"
                     value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full px-4 py-3 bg-[#f6f6f6] border border-[#ccc] rounded text-[14px] focus:outline-none focus:border-[#005b9c]"
+                    onChange={(e) => handleInputChange('fullName', e.target.value)}
+                    onBlur={() => handleBlur('fullName')}
+                    className={`w-full px-4 py-3 bg-[#f6f6f6] border rounded text-[14px] focus:outline-none ${
+                      fieldErrors.fullName ? 'border-red-500 focus:border-red-500' : 'border-[#ccc] focus:border-[#005b9c]'
+                    }`}
                     maxLength={45}
-                    required
                   />
+                  {fieldErrors.fullName && (
+                    <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      {fieldErrors.fullName}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -182,11 +342,19 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'login' }: Au
                   <input
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 bg-[#f6f6f6] border border-[#ccc] rounded text-[14px] focus:outline-none focus:border-[#005b9c]"
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    onBlur={() => handleBlur('email')}
+                    className={`w-full px-4 py-3 bg-[#f6f6f6] border rounded text-[14px] focus:outline-none ${
+                      fieldErrors.email ? 'border-red-500 focus:border-red-500' : 'border-[#ccc] focus:border-[#005b9c]'
+                    }`}
                     maxLength={35}
-                    required
                   />
+                  {fieldErrors.email && (
+                    <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
