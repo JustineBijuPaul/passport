@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { Phone, Search, Facebook, Twitter, Youtube, Instagram } from 'lucide-react';
 import HomePage from './pages/HomePage';
-import NewApplicationPage from './pages/NewApplicationPage';
 import AppointmentPage from './pages/AppointmentPage';
 import SuccessPage from './pages/SuccessPage';
+import AuthModal from './components/AuthModal';
 import './index.css';
 
 export default function App() {
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalView, setAuthModalView] = useState<'login' | 'register'>('login');
+
   const currentDate = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     year: 'numeric',
@@ -17,6 +21,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-white">
+        <AuthModal 
+          isOpen={isAuthModalOpen} 
+          onClose={() => setIsAuthModalOpen(false)}
+          defaultView={authModalView}
+        />
+        
         {/* Top Government Bar */}
         <div className="gov-header-bar">
           <div className="container flex items-center justify-between">
@@ -66,10 +76,10 @@ export default function App() {
                     About Us <span className="text-[10px]">▼</span>
                   </button>
                   <div className="dropdown-menu">
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Mission & Vision</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">About Passport Seva</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">About PSP</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">History of Passport</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Mission & Vision</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">About Passport Seva</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">About PSP</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">History of Passport</a>
                   </div>
                 </div>
                 <div className="nav-item relative group">
@@ -77,10 +87,10 @@ export default function App() {
                     Passport Offices <span className="text-[10px]">▼</span>
                   </button>
                   <div className="dropdown-menu">
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Passport Seva Kendras</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Post Office PSKs</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Regional Passport Offices</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Indian Missions Abroad</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Passport Seva Kendras</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Post Office PSKs</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Regional Passport Offices</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Indian Missions Abroad</a>
                   </div>
                 </div>
                 <div className="nav-item relative group">
@@ -88,11 +98,43 @@ export default function App() {
                     Services <span className="text-[10px]">▼</span>
                   </button>
                   <div className="dropdown-menu">
-                    <Link to="/apply/new" className="dropdown-item">Apply for Fresh Passport</Link>
-                    <Link to="/apply/renewal" className="dropdown-item">Reissue of Passport</Link>
-                    <Link to="/apply/tatkal" className="dropdown-item">Tatkaal Passport</Link>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Police Clearance Certificate</a>
-                    <Link to="/track" className="dropdown-item">Track Application Status</Link>
+                    <button 
+                      onClick={() => {
+                        setAuthModalView('login');
+                        setIsAuthModalOpen(true);
+                      }}
+                      className="dropdown-item text-left w-full"
+                    >
+                      Apply for Fresh Passport
+                    </button>
+                    <button 
+                      onClick={() => {
+                        setAuthModalView('login');
+                        setIsAuthModalOpen(true);
+                      }}
+                      className="dropdown-item text-left w-full"
+                    >
+                      Reissue of Passport
+                    </button>
+                    <button 
+                      onClick={() => {
+                        setAuthModalView('login');
+                        setIsAuthModalOpen(true);
+                      }}
+                      className="dropdown-item text-left w-full"
+                    >
+                      Tatkaal Passport
+                    </button>
+                    <button 
+                      onClick={() => {
+                        setAuthModalView('login');
+                        setIsAuthModalOpen(true);
+                      }}
+                      className="dropdown-item text-left w-full"
+                    >
+                      Police Clearance Certificate
+                    </button>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Track Application Status</a>
                     <Link to="/appointments" className="dropdown-item">Book Appointment</Link>
                   </div>
                 </div>
@@ -101,11 +143,11 @@ export default function App() {
                     Useful Links <span className="text-[10px]">▼</span>
                   </button>
                   <div className="dropdown-menu">
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Document Advisor</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Fee Calculator</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Annexures & Affidavits</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">FAQs</a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Download Forms</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Document Advisor</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Fee Calculator</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Annexures & Affidavits</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">FAQs</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Download Forms</a>
                   </div>
                 </div>
                 <div className="nav-item relative group">
@@ -113,9 +155,9 @@ export default function App() {
                     Contact Us <span className="text-[10px]">▼</span>
                   </button>
                   <div className="dropdown-menu">
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Contact Details</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Contact Details</a>
                     <Link to="/feedback" className="dropdown-item">Feedback / Grievance</Link>
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="dropdown-item">Register Complaint</a>
+                    <a href="#" rel="noopener noreferrer" className="dropdown-item">Register Complaint</a>
                   </div>
                 </div>
               </nav>
@@ -125,12 +167,24 @@ export default function App() {
                 <button className="w-9 h-9 rounded-full border border-[#005b9c] flex items-center justify-center hover:bg-[#005b9c] group transition-colors">
                   <Search className="w-4 h-4 text-[#005b9c] group-hover:text-white" />
                 </button>
-                <a href="#" target="_blank" rel="noopener noreferrer">
-                  <button className="btn-login">Login</button>
-                </a>
-                <a href="#" target="_blank" rel="noopener noreferrer">
-                  <button className="btn-register">Register</button>
-                </a>
+                <button 
+                  onClick={() => {
+                    setAuthModalView('login');
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="btn-login"
+                >
+                  Login
+                </button>
+                <button 
+                  onClick={() => {
+                    setAuthModalView('register');
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="btn-register"
+                >
+                  Register
+                </button>
               </div>
             </div>
           </div>
@@ -149,8 +203,6 @@ export default function App() {
         <main id="MainContent">
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/apply/new" element={<NewApplicationPage />} />
-            <Route path="/apply/renewal" element={<NewApplicationPage />} />
             <Route path="/appointments" element={<AppointmentPage />} />
             <Route path="/application/success" element={<SuccessPage />} />
           </Routes>

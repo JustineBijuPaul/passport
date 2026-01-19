@@ -1,31 +1,44 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Calendar, Search, HelpCircle, MessageSquare, RefreshCw, ShieldCheck, FileCheck, MapPin, Clock, CheckCircle2, ArrowRight, Star } from 'lucide-react';
+import { FileText, Calendar, Search, HelpCircle, MessageSquare, RefreshCw, ShieldCheck, FileCheck, MapPin, Clock, Star } from 'lucide-react';
+import AuthModal from '../components/AuthModal';
 
 export default function HomePage() {
-  const [userType, setUserType] = useState<'new' | 'existing' | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalView, setAuthModalView] = useState<'login' | 'register'>('login');
+
+  const handleAuthRequired = () => {
+    setAuthModalView('login');
+    setIsAuthModalOpen(true);
+  };
 
   const quickLinks = [
-    { icon: FileText, title: 'Apply For Passport', link: '/apply/new', color: '#005b9c' },
-    { icon: Calendar, title: 'Check Appointment Availability', link: '/appointments', color: '#005b9c' },
-    { icon: Search, title: 'Track Passport Application', link: '/track', color: '#005b9c' },
-    { icon: MessageSquare, title: 'Register Feedback / Grievance', link: '/feedback', color: '#005b9c' },
-    { icon: HelpCircle, title: 'Know About Our Miscellaneous Services', link: '/services', color: '#005b9c' },
+    { icon: FileText, title: 'Apply For Passport', requiresAuth: true },
+    { icon: Calendar, title: 'Check Appointment Availability', link: '/appointments', requiresAuth: false },
+    { icon: Search, title: 'Track Passport Application', link: 'https://www.passportindia.gov.in/AppOnlineProject/statusTracker/trackStatusInPass498', external: true },
+    { icon: MessageSquare, title: 'Register Feedback / Grievance', link: 'https://www.passportindia.gov.in/AppOnlineProject/online/feedbackRegistration', external: true },
+    { icon: HelpCircle, title: 'Know About Our Miscellaneous Services', link: 'https://www.passportindia.gov.in/AppOnlineProject/online/knowAboutMiscServices', external: true },
   ];
 
   const services = [
-    { icon: FileText, title: 'Fresh / Re-issue Ordinary Passport', link: '/apply/new' },
-    { icon: Clock, title: 'Tatkaal Passport', link: '/apply/tatkal' },
-    { icon: ShieldCheck, title: 'Diplomatic / Official Passport', link: '/apply/diplomatic' },
-    { icon: FileCheck, title: 'Police Clearance Certificate', link: '/pcc' },
-    { icon: RefreshCw, title: 'Identity Certificate (IC) / Passport Surrender Certificate (SC)', link: '/ic-sc' },
-    { icon: MapPin, title: 'Line of Control (LoC) Permit', link: '/loc' },
-    { icon: FileText, title: 'Passport Act and Rules', link: '/rules' },
-    { icon: FileText, title: 'Annexures and Affidavits', link: '/annexures' },
+    { icon: FileText, title: 'Fresh / Re-issue Ordinary Passport', requiresAuth: true },
+    { icon: Clock, title: 'Tatkaal Passport', requiresAuth: true },
+    { icon: ShieldCheck, title: 'Diplomatic / Official Passport', requiresAuth: true },
+    { icon: FileCheck, title: 'Police Clearance Certificate', requiresAuth: true },
+    { icon: RefreshCw, title: 'Identity Certificate (IC) / Passport Surrender Certificate (SC)', requiresAuth: true },
+    { icon: MapPin, title: 'Line of Control (LoC) Permit', requiresAuth: true },
+    { icon: FileText, title: 'Passport Act and Rules', link: 'https://www.passportindia.gov.in/AppOnlineProject/online/passportAct', external: true },
+    { icon: FileText, title: 'Annexures and Affidavits', link: 'https://www.passportindia.gov.in/AppOnlineProject/online/annexure', external: true },
   ];
 
   return (
     <div className="bg-white">
+      <AuthModal 
+        isOpen={isAuthModalOpen} 
+        onClose={() => setIsAuthModalOpen(false)}
+        defaultView={authModalView}
+      />
+      
       {/* Hero Banner */}
       <div className="hero-banner relative overflow-hidden">
         <div className="container relative z-10">
@@ -49,79 +62,34 @@ export default function HomePage() {
           <h2 className="section-title">Quick Links</h2>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {quickLinks.map((item, index) => (
-              <Link key={index} to={item.link}>
-                <div className="hover-card text-center h-full">
-                  <item.icon className="w-12 h-12 mx-auto mb-3 text-[#005b9c]" strokeWidth={1.5} />
-                  <p className="text-[14px] text-[#191919] leading-tight">{item.title}</p>
+              item.requiresAuth ? (
+                <div key={index} onClick={handleAuthRequired} className="cursor-pointer">
+                  <div className="hover-card text-center h-full">
+                    <item.icon className="w-12 h-12 mx-auto mb-3 text-[#005b9c]" strokeWidth={1.5} />
+                    <p className="text-[14px] text-[#191919] leading-tight">{item.title}</p>
+                  </div>
                 </div>
-              </Link>
+              ) : item.external ? (
+                <a key={index} href={item.link} target="_blank" rel="noopener noreferrer">
+                  <div className="hover-card text-center h-full">
+                    <item.icon className="w-12 h-12 mx-auto mb-3 text-[#005b9c]" strokeWidth={1.5} />
+                    <p className="text-[14px] text-[#191919] leading-tight">{item.title}</p>
+                  </div>
+                </a>
+              ) : (
+                <Link key={index} to={item.link!}>
+                  <div className="hover-card text-center h-full">
+                    <item.icon className="w-12 h-12 mx-auto mb-3 text-[#005b9c]" strokeWidth={1.5} />
+                    <p className="text-[14px] text-[#191919] leading-tight">{item.title}</p>
+                  </div>
+                </Link>
+              )
             ))}
           </div>
         </div>
       </div>
 
-      <hr className="container my-8 border-gray-200" />
 
-      {/* User Type Selection - Simplified */}
-      <div className="container py-8">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="section-title text-center mb-8">Start Your Application</h2>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            <div 
-              className={`hover-card cursor-pointer border-2 ${userType === 'new' ? 'border-[#005b9c] bg-blue-50' : 'border-transparent'}`}
-              onClick={() => setUserType('new')}
-            >
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-[#005b9c]/10 rounded-lg">
-                  <FileText className="h-8 w-8 text-[#005b9c]" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-[18px] font-semibold text-[#191919] mb-2">First-time Applicant</h3>
-                  <p className="text-[14px] text-[#666] mb-3">I'm applying for a passport for the first time</p>
-                  <ul className="text-[13px] text-[#666] space-y-1">
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Never had a passport before</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Need guidance on documents</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Want step-by-step help</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <div 
-              className={`hover-card cursor-pointer border-2 ${userType === 'existing' ? 'border-[#005b9c] bg-blue-50' : 'border-transparent'}`}
-              onClick={() => setUserType('existing')}
-            >
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <RefreshCw className="h-8 w-8 text-green-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-[18px] font-semibold text-[#191919] mb-2">Existing Passport Holder</h3>
-                  <p className="text-[14px] text-[#666] mb-3">I already have a passport and need to renew or update</p>
-                  <ul className="text-[13px] text-[#666] space-y-1">
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Passport renewal</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Update personal details</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Re-issue due to damage/loss</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {userType && (
-            <div className="mt-8 text-center animate-fade-in">
-              <Link to={userType === 'new' ? '/apply/new' : '/apply/renewal'}>
-                <button className="btn-primary text-[16px] px-8 py-3">
-                  Start Your Application <ArrowRight className="inline w-5 h-5 ml-2" />
-                </button>
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <hr className="container my-8 border-gray-200" />
 
       {/* Know About Our Services */}
       <div className="py-12 bg-white">
@@ -130,12 +98,28 @@ export default function HomePage() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {services.map((service, index) => (
-              <Link key={index} to={service.link}>
-                <div className="service-card">
-                  <service.icon className="w-14 h-14 text-[#005b9c] mb-4" strokeWidth={1.5} />
-                  <p className="service-card-title">{service.title}</p>
+              service.requiresAuth ? (
+                <div key={index} onClick={handleAuthRequired} className="cursor-pointer">
+                  <div className="service-card">
+                    <service.icon className="w-14 h-14 text-[#005b9c] mb-4" strokeWidth={1.5} />
+                    <p className="service-card-title">{service.title}</p>
+                  </div>
                 </div>
-              </Link>
+              ) : service.external ? (
+                <a key={index} href={service.link} target="_blank" rel="noopener noreferrer">
+                  <div className="service-card">
+                    <service.icon className="w-14 h-14 text-[#005b9c] mb-4" strokeWidth={1.5} />
+                    <p className="service-card-title">{service.title}</p>
+                  </div>
+                </a>
+              ) : (
+                <Link key={index} to={service.link!}>
+                  <div className="service-card">
+                    <service.icon className="w-14 h-14 text-[#005b9c] mb-4" strokeWidth={1.5} />
+                    <p className="service-card-title">{service.title}</p>
+                  </div>
+                </Link>
+              )
             ))}
           </div>
         </div>
