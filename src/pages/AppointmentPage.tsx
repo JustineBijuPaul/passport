@@ -1,0 +1,357 @@
+import { useState } from 'react';
+import { Calendar, MapPin, Clock, AlertCircle, CheckCircle2, Info } from 'lucide-react';
+import Button from '../components/ui/Button';
+import Card, { CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/Card';
+import Alert from '../components/ui/Alert';
+import Tooltip from '../components/ui/Tooltip';
+
+interface TimeSlot {
+  time: string;
+  available: boolean;
+  reason?: string;
+}
+
+interface Location {
+  id: string;
+  name: string;
+  address: string;
+  distance: string;
+}
+
+export default function AppointmentPage() {
+  const [selectedLocation, setSelectedLocation] = useState<string>('');
+  const [selectedDate, setSelectedDate] = useState<string>('');
+  const [selectedSlot, setSelectedSlot] = useState<string>('');
+
+  // Mock data
+  const locations: Location[] = [
+    { id: '1', name: 'PSK Mumbai Central', address: 'Central Plaza, Mumbai - 400008', distance: '2.5 km' },
+    { id: '2', name: 'PSK Andheri West', address: 'Link Road, Andheri West - 400053', distance: '8.3 km' },
+    { id: '3', name: 'POPSK Bandra East', address: 'Post Office Complex, Bandra - 400051', distance: '5.1 km' }
+  ];
+
+  const timeSlots: TimeSlot[] = [
+    { time: '09:00 AM', available: true },
+    { time: '10:00 AM', available: true },
+    { time: '11:00 AM', available: false, reason: 'All slots booked for this time' },
+    { time: '12:00 PM', available: false, reason: 'Lunch break - No appointments' },
+    { time: '02:00 PM', available: true },
+    { time: '03:00 PM', available: true },
+    { time: '04:00 PM', available: false, reason: 'Technical maintenance scheduled' }
+  ];
+
+  const getAvailableDates = () => {
+    const dates = [];
+    const today = new Date();
+    
+    for (let i = 1; i <= 30; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      
+      // Skip Sundays
+      if (date.getDay() !== 0) {
+        dates.push({
+          date: date.toISOString().split('T')[0],
+          display: date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
+          available: i <= 7 ? Math.random() > 0.3 : true
+        });
+      }
+    }
+    
+    return dates;
+  };
+
+  const availableDates = getAvailableDates();
+  const availableSlots = timeSlots.filter(slot => slot.available).length;
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="container mx-auto px-4">
+        <div className="max-w-5xl mx-auto">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Book Your Appointment</h1>
+          <p className="text-gray-600 mb-8">Select a convenient date, time, and location for your passport application</p>
+
+          {/* Step Indicator */}
+          <div className="grid md:grid-cols-3 gap-4 mb-8">
+            <div className={`p-4 rounded-lg border-2 ${selectedLocation ? 'border-green-500 bg-green-50' : 'border-blue-500 bg-blue-50'}`}>
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedLocation ? 'bg-green-500' : 'bg-blue-500'} text-white font-semibold`}>
+                  {selectedLocation ? <CheckCircle2 className="h-5 w-5" /> : '1'}
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900">Select Location</p>
+                  <p className="text-xs text-gray-600">Choose nearest PSK</p>
+                </div>
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-lg border-2 ${selectedDate ? 'border-green-500 bg-green-50' : selectedLocation ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedDate ? 'bg-green-500' : selectedLocation ? 'bg-blue-500' : 'bg-gray-300'} text-white font-semibold`}>
+                  {selectedDate ? <CheckCircle2 className="h-5 w-5" /> : '2'}
+                </div>
+                <div>
+                  <p className={`font-semibold ${selectedLocation ? 'text-gray-900' : 'text-gray-400'}`}>Select Date</p>
+                  <p className={`text-xs ${selectedLocation ? 'text-gray-600' : 'text-gray-400'}`}>Pick available day</p>
+                </div>
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-lg border-2 ${selectedSlot ? 'border-green-500 bg-green-50' : selectedDate ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedSlot ? 'bg-green-500' : selectedDate ? 'bg-blue-500' : 'bg-gray-300'} text-white font-semibold`}>
+                  {selectedSlot ? <CheckCircle2 className="h-5 w-5" /> : '3'}
+                </div>
+                <div>
+                  <p className={`font-semibold ${selectedDate ? 'text-gray-900' : 'text-gray-400'}`}>Select Time</p>
+                  <p className={`text-xs ${selectedDate ? 'text-gray-600' : 'text-gray-400'}`}>Choose time slot</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Location Selection */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5" />
+                Step 1: Choose Location
+              </CardTitle>
+              <CardDescription>Select the Passport Seva Kendra nearest to you</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4">
+                {locations.map(location => (
+                  <div
+                    key={location.id}
+                    onClick={() => setSelectedLocation(location.id)}
+                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                      selectedLocation === location.id
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-900">{location.name}</h3>
+                        <p className="text-sm text-gray-600 mt-1">{location.address}</p>
+                        <div className="flex items-center gap-4 mt-2">
+                          <span className="text-sm text-gray-500 flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            {location.distance} away
+                          </span>
+                          <span className="text-sm text-green-600 flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Appointments available
+                          </span>
+                        </div>
+                      </div>
+                      {selectedLocation === location.id && (
+                        <CheckCircle2 className="h-6 w-6 text-blue-600 shrink-0" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Alert type="info" className="mt-4">
+                <strong>Pro tip:</strong> Choose a location close to your residence address to avoid issues during verification.
+              </Alert>
+            </CardContent>
+          </Card>
+
+          {/* Date Selection - Level 2 Fix: Clear availability feedback */}
+          {selectedLocation && (
+            <Card className="mb-6 animate-fade-in">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  Step 2: Choose Date
+                </CardTitle>
+                <CardDescription>
+                  Select an available date within the next 30 days
+                  <Tooltip content="Green dates have many slots available. Orange dates have limited slots. Red dates are fully booked.">
+                    <span className="ml-2 inline-flex" />
+                  </Tooltip>
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-7 gap-2">
+                  {availableDates.map(({ date, display, available }) => (
+                    <button
+                      key={date}
+                      onClick={() => available && setSelectedDate(date)}
+                      disabled={!available}
+                      className={`p-3 text-center rounded-lg border-2 transition-all ${
+                        selectedDate === date
+                          ? 'border-blue-500 bg-blue-500 text-white font-semibold'
+                          : available
+                          ? 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                          : 'border-gray-100 bg-gray-100 text-gray-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <div className="text-xs">{display.split(',')[0]}</div>
+                      <div className="text-sm font-semibold mt-1">{display.split(' ')[1]}</div>
+                      {!available && (
+                        <div className="text-xs text-red-600 mt-1">Full</div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {!selectedDate && (
+                  <Alert type="warning" className="mt-4">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <strong>Limited availability!</strong> Book early to get your preferred date.
+                        <p className="text-sm mt-1">New slots are released every Monday at 6:00 AM.</p>
+                      </div>
+                    </div>
+                  </Alert>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Time Slot Selection - Level 2 Fix: Explain unavailable slots */}
+          {selectedDate && (
+            <Card className="mb-6 animate-fade-in">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Step 3: Choose Time Slot
+                </CardTitle>
+                <CardDescription>
+                  {availableSlots} of {timeSlots.length} slots available for {new Date(selectedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
+                  {timeSlots.map(slot => (
+                    <div key={slot.time} className="relative">
+                      <button
+                        onClick={() => slot.available && setSelectedSlot(slot.time)}
+                        disabled={!slot.available}
+                        className={`w-full p-4 text-center rounded-lg border-2 transition-all ${
+                          selectedSlot === slot.time
+                            ? 'border-blue-500 bg-blue-500 text-white font-semibold'
+                            : slot.available
+                            ? 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                            : 'border-gray-100 bg-gray-100 text-gray-400 cursor-not-allowed'
+                        }`}
+                      >
+                        <div className="text-lg font-semibold">{slot.time}</div>
+                        {!slot.available && (
+                          <div className="text-xs mt-1 flex items-center justify-center gap-1">
+                            <AlertCircle className="h-3 w-3" />
+                            Unavailable
+                          </div>
+                        )}
+                      </button>
+
+                      {/* Level 2 Fix: Show reason for unavailability */}
+                      {!slot.available && slot.reason && (
+                        <Tooltip content={slot.reason} side="bottom">
+                          <button className="absolute -top-1 -right-1 p-1 bg-yellow-100 rounded-full">
+                            <Info className="h-3 w-3 text-yellow-700" />
+                          </button>
+                        </Tooltip>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <Alert type="info" className="mt-4">
+                  <strong>What to expect:</strong> Your appointment will take approximately 30-45 minutes. 
+                  Please arrive 15 minutes early with all required documents.
+                </Alert>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Confirmation Summary */}
+          {selectedSlot && (
+            <Card className="mb-6 animate-fade-in border-2 border-green-500">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 bg-green-100 rounded-lg">
+                    <CheckCircle2 className="h-8 w-8 text-green-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-3">Appointment Summary</h3>
+                    
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-gray-400" />
+                        <span className="font-medium">{locations.find(l => l.id === selectedLocation)?.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-gray-400" />
+                        <span className="font-medium">
+                          {new Date(selectedDate).toLocaleDateString('en-IN', { 
+                            weekday: 'long', 
+                            day: 'numeric', 
+                            month: 'long', 
+                            year: 'numeric' 
+                          })}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-gray-400" />
+                        <span className="font-medium">{selectedSlot}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex gap-3">
+                      <Button size="lg" className="flex-1">
+                        Confirm Appointment
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => {
+                          setSelectedLocation('');
+                          setSelectedDate('');
+                          setSelectedSlot('');
+                        }}
+                      >
+                        Start Over
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Important Instructions */}
+          <Card>
+            <CardContent className="p-6 bg-yellow-50">
+              <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <AlertCircle className="h-5 w-5 text-yellow-600" />
+                Important Instructions
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-700">
+                <li className="flex items-start gap-2">
+                  <span className="font-semibold min-w-5">1.</span>
+                  <span>Bring all original documents mentioned in your application</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="font-semibold min-w-5">2.</span>
+                  <span>Arrive 15 minutes before your scheduled time</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="font-semibold min-w-5">3.</span>
+                  <span>Wear formal attire as per passport photo guidelines</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="font-semibold min-w-5">4.</span>
+                  <span>Mobile phones and electronic devices are not allowed inside</span>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
